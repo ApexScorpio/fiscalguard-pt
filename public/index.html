@@ -137,7 +137,7 @@
                             <div class="irs-forecast-top-box">
                                 <div class="f-top-label">Saldo Estimado a Pagar (Liquidação 2027)</div>
                                 <div class="f-top-val-row">
-                                    <div class="f-balance-num text-rose" id="forecast-irs-balance">~1.709,83 €</div>
+                                    <div class="f-balance-num text-rose" id="forecast-irs-balance">—</div>
                                     <div class="f-compare-pill text-emerald">Melhoria: <strong>+210,39 €</strong></div>
                                 </div>
                                 <div class="f-top-sub">Comparativo c/ 2025: <span id="ref-irs-2025">-1.920,22 €</span> pago anteriormente</div>
@@ -146,45 +146,45 @@
                             <div class="forecast-tiles-grid">
                                 <div class="f-tile">
                                     <span class="f-tile-lbl">Deduções Acumuladas</span>
-                                    <strong class="f-tile-num text-amber" id="forecast-irs-deductions">210,39 €</strong>
+                                    <strong class="f-tile-num text-amber" id="forecast-irs-deductions">—</strong>
                                     <span class="f-tile-foot">e-Fatura 2026 real</span>
                                 </div>
                                 <div class="f-tile">
                                     <span class="f-tile-lbl">Poupança Sugerida</span>
-                                    <strong class="f-tile-num text-emerald" id="forecast-irs-savings">160,00 €/mês</strong>
+                                    <strong class="f-tile-num text-emerald" id="forecast-irs-savings">—</strong>
                                     <span class="f-tile-foot">Reserva tesouraria</span>
                                 </div>
                                 <div class="f-tile">
-                                    <span class="f-tile-lbl">Ganho c/ 167 Faturas</span>
-                                    <strong class="f-tile-num text-blue" id="forecast-irs-potential">+250,00 €</strong>
+                                    <span class="f-tile-lbl">Ganho adicional possível</span>
+                                    <strong class="f-tile-num text-blue" id="forecast-irs-potential">—</strong>
                                     <span class="f-tile-foot">Abate direto à coleta</span>
                                 </div>
                                 <div class="f-tile">
-                                    <span class="f-tile-lbl">Retenção de Referência</span>
-                                    <strong class="f-tile-num text-muted">221,00 €</strong>
-                                    <span class="f-tile-foot">Última declaração AT</span>
+                                    <span class="f-tile-lbl">Retenção A + B</span>
+                                    <strong class="f-tile-num text-muted" id="fg-mini-retention">—</strong>
+                                    <span class="f-tile-foot">Recibos e atividade</span>
                                 </div>
                             </div>
 
                             <div class="irs-mini-sim-table">
-                                <div class="sim-row"><span>Rendimento Bruto de Referência:</span> <strong>20.722,74 €</strong></div>
-                                <div class="sim-row"><span>Dedução Específica (Art. 25º):</span> <strong>-4.462,10 €</strong></div>
-                                <div class="sim-row"><span>Coleta Bruta Estimada:</span> <strong>2.141,22 €</strong></div>
-                                <div class="sim-row highlight"><span>Deduções Atuais (e-Fatura):</span> <strong class="text-emerald">-210,39 €</strong></div>
-                                <div class="sim-row total"><span>SALDO FINAL ESTIMADO:</span> <strong class="text-rose">~1.709,83 €</strong></div>
+                                <div class="sim-row"><span>Rendimento Bruto A + B:</span> <strong id="fg-mini-income">—</strong></div>
+                                <div class="sim-row"><span>Dedução Específica (Art. 25º):</span> <strong id="fg-mini-spec">—</strong></div>
+                                <div class="sim-row"><span>Coleta Bruta Estimada:</span> <strong id="fg-mini-tax">—</strong></div>
+                                <div class="sim-row highlight"><span>Deduções Atuais (e-Fatura):</span> <strong class="text-emerald" id="fg-mini-deductions">—</strong></div>
+                                <div class="sim-row total"><span>SALDO FINAL ESTIMADO:</span> <strong class="text-rose" id="fg-mini-balance">—</strong></div>
                             </div>
 
                             <div class="irs-bracket-box">
                                 <div class="bracket-row">
-                                    <span>Escalão IRS: <strong>3º Escalão (22,0% normal • 15,6% média)</strong></span>
+                                    <span>Escalão IRS: <strong id="fg-mini-bracket">—</strong></span>
                                 </div>
                                 <div class="bracket-row">
-                                    <span>Plano: <strong>160 €/mês x 11m cobre 100% da fatura</strong></span>
+                                    <span>Plano: <strong id="fg-mini-plan">—</strong></span>
                                 </div>
                             </div>
 
                             <div class="irs-advice-pill">
-                                <span>⚡ Dica: Validar as 167 faturas reduz este saldo para ~1.459 € (-250 €)!</span>
+                                <span id="fg-mini-advice">A calcular a partir dos recibos…</span>
                             </div>
                         </div>
 
@@ -341,8 +341,8 @@
                                 </div>
                                 <div class="res-mini-box highlight-purple">
                                     <div class="res-lbl">Reserva Mensal IRS</div>
-                                    <div class="res-val text-purple" id="overview-irs-reserve">160,00 €/mês</div>
-                                    <div class="res-sub">Alvo: 1.760 € até Jun/27</div>
+                                    <div class="res-val text-purple" id="overview-irs-reserve">—</div>
+                                    <div class="res-sub">Reserva calculada até Jun/27</div>
                                 </div>
                             </div>
                             <div class="cashflow-advice-banner">
@@ -575,19 +575,19 @@
                             <h3 class="irs-card-title">Previsão de Liquidação para o Ano 2026</h3>
                             
                             <div class="irs-stat-highlight text-rose">
-                                <div class="irs-stat-num" id="irs-tab-balance">~1.709,83 €</div>
+                                <div class="irs-stat-num" id="irs-tab-balance">—</div>
                                 <div class="irs-stat-desc">Saldo Estimado a Pagar (com deduções atuais)</div>
                             </div>
 
                             <div class="irs-sheet-table">
-                                <div class="sheet-row"><span>Rendimento Global de Referência:</span> <strong id="sheet-irs-income">20.722,74 €</strong></div>
-                                <div class="sheet-row"><span>Dedução Específica (Art. 25.º CIRS):</span> <strong id="sheet-irs-ded-spec">-4.462,10 €</strong></div>
-                                <div class="sheet-row"><span>Rendimento Coletável:</span> <strong id="sheet-irs-taxable">16.260,64 €</strong></div>
-                                <div class="sheet-row"><span>Coleta Bruta Estimada (3.º Escalão, 22%):</span> <strong id="sheet-irs-gross-tax">2.141,22 €</strong></div>
-                                <div class="sheet-row"><span>Retenção na Fonte de Referência:</span> <strong id="sheet-irs-retention">-221,00 €</strong></div>
-                                <div class="sheet-row highlight"><span>Deduções Provisórias e-Fatura (167 faturas):</span> <strong class="text-emerald" id="sheet-irs-deductions">-210,39 €</strong></div>
-                                <div class="sheet-row"><span>Potencial Extra c/ Validação de Faturas:</span> <strong class="text-blue" id="sheet-irs-potential">-250,00 €</strong></div>
-                                <div class="sheet-row total"><span>SALDO ESTIMADO A PAGAR:</span> <strong class="text-rose" id="irs-tab-total">~1.709,83 €</strong></div>
+                                <div class="sheet-row"><span>Rendimento Bruto A + B:</span> <strong id="sheet-irs-income">—</strong></div>
+                                <div class="sheet-row"><span>Dedução Específica (Art. 25.º CIRS):</span> <strong id="sheet-irs-ded-spec">—</strong></div>
+                                <div class="sheet-row"><span>Rendimento Coletável:</span> <strong id="sheet-irs-taxable">—</strong></div>
+                                <div class="sheet-row"><span>Coleta Bruta Estimada (taxas de 2026):</span> <strong id="sheet-irs-gross-tax">—</strong></div>
+                                <div class="sheet-row"><span>Retenção na Fonte A + B:</span> <strong id="sheet-irs-retention">—</strong></div>
+                                <div class="sheet-row highlight"><span>Deduções Provisórias e-Fatura:</span> <strong class="text-emerald" id="sheet-irs-deductions">—</strong></div>
+                                <div class="sheet-row"><span>Potencial Extra c/ Validação de Faturas:</span> <strong class="text-blue" id="sheet-irs-potential">—</strong></div>
+                                <div class="sheet-row total"><span>SALDO ESTIMADO A PAGAR:</span> <strong class="text-rose" id="irs-tab-total">—</strong></div>
                             </div>
                         </div>
 
@@ -596,7 +596,7 @@
                             <h3 class="irs-card-title">Liquidação Oficial de 2025 (AT)</h3>
                             <div class="irs-diagnosis-box">
                                 <p><strong>Saldo Liquidado em 2025:</strong> 1.920,22 € a pagar devido a retenção na fonte reduzida (221,00 €).</p>
-                                <p class="mt-2"><strong>Meta Estratégica 2026:</strong> Poupar <strong>160,00 €/mês</strong> numa conta separada e associar 100% das despesas no e-Fatura.</p>
+                                <p class="mt-2">Consultar a reserva dinâmica calculada com os recibos de 2026.</p>
                             </div>
                         </div>
                         <div class="settings-card telegram-settings-card">
