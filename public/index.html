@@ -760,7 +760,7 @@
                             <div class="sim-title">
                                 <span>🎯 Simulação de IRS — Rendimentos Exclusivos da Atividade (Cat. B)</span>
                             </div>
-                            <span class="badge-status badge-info">Regime Simplificado (Coef. 0,75)</span>
+                            <span class="badge-status badge-info">Regime Simplificado (coeficiente em AT)</span>
                         </div>
 
                         <!-- 2 CENÁRIOS: ATIVIDADE ISOLADA vs ENGLOBADA -->
@@ -769,33 +769,33 @@
                             <div class="sim-scenario-box highlight-refund">
                                 <span class="sim-tag tag-emerald">Cenário A: Apenas Esta Atividade</span>
                                 <div style="color: var(--text-muted); font-size: 11px;">Saldo Final Estimado (Isolado):</div>
-                                <div class="sim-main-val text-emerald">+91,30 €</div>
-                                <div style="font-size: 11px; color: var(--accent-emerald); font-weight: 700;">🟢 REEMBOLSO A RECEBER DA AT</div>
+                                <div class="sim-main-val" id="fg-b-isolated">—</div>
+                                <div style="font-size: 11px; color: var(--accent-emerald); font-weight: 700;">Cenário teórico, antes das deduções à coleta</div>
 
                                 <table class="sim-breakdown-table">
                                     <tr>
                                         <td>Rendimento Bruto Faturado:</td>
-                                        <td class="text-white">7.320,00 €</td>
+                                        <td class="text-white" id="fg-b-gross">—</td>
                                     </tr>
                                     <tr>
-                                        <td>Dedução Forfetária Automática (25%):</td>
-                                        <td class="text-muted">-1.830,00 €</td>
+                                        <td>Parcela não tributada pelo coeficiente:</td>
+                                        <td class="text-muted" id="fg-b-nontaxable">—</td>
                                     </tr>
                                     <tr>
-                                        <td>Despesas Afetas Registadas na AT:</td>
-                                        <td class="text-muted">0,00 €</td>
+                                        <td>Validação de despesas (art. 31.º):</td>
+                                        <td class="text-muted">Não simulada</td>
                                     </tr>
                                     <tr>
-                                        <td>Rendimento Coletável Tributável (75%):</td>
-                                        <td class="text-cyan">5.490,00 €</td>
+                                        <td>Rendimento Coletável Estimado:</td>
+                                        <td class="text-cyan" id="fg-b-base">—</td>
                                     </tr>
                                     <tr>
-                                        <td>Coleta de IRS Estimada (1.º Escalão ~13,0%):</td>
-                                        <td class="text-amber">713,70 €</td>
+                                        <td>Coleta de IRS Estimada:</td>
+                                        <td class="text-amber" id="fg-b-tax">—</td>
                                     </tr>
                                     <tr>
                                         <td>Retenção na Fonte já Paga à AT (Crédito):</td>
-                                        <td class="text-emerald">-805,00 €</td>
+                                        <td class="text-emerald" id="fg-b-retention">—</td>
                                     </tr>
                                 </table>
                             </div>
@@ -804,33 +804,33 @@
                             <div class="sim-scenario-box highlight-payable">
                                 <span class="sim-tag tag-amber">Cenário B: Englobado com Outros Rendimentos</span>
                                 <div style="color: var(--text-muted); font-size: 11px;">Impacto Adicional no teu IRS Geral:</div>
-                                <div class="sim-main-val text-amber">402,80 €</div>
-                                <div style="font-size: 11px; color: var(--accent-amber); font-weight: 700;">🟡 SALDO ESTIMADO A PAGAR PELA ATIVIDADE</div>
+                                <div class="sim-main-val" id="fg-b-combined">—</div>
+                                <div style="font-size: 11px; color: var(--accent-amber); font-weight: 700;">Impacto incremental, antes das deduções à coleta</div>
 
                                 <table class="sim-breakdown-table">
                                     <tr>
                                         <td>Rendimento Coletável da Atividade:</td>
-                                        <td class="text-white">5.490,00 €</td>
+                                        <td class="text-white" id="fg-b-combined-base">—</td>
                                     </tr>
                                     <tr>
-                                        <td>Escalão Marginal Global (3.º Escalão):</td>
-                                        <td class="text-purple">22,0%</td>
+                                        <td>Taxa marginal global (último escalão):</td>
+                                        <td class="text-purple" id="fg-b-rate">—</td>
                                     </tr>
                                     <tr>
                                         <td>Coleta Marginal Gerada pela Atividade:</td>
-                                        <td class="text-amber">1.207,80 €</td>
+                                        <td class="text-amber" id="fg-b-increment">—</td>
                                     </tr>
                                     <tr>
                                         <td>Retenção na Fonte já Paga (Crédito):</td>
-                                        <td class="text-emerald">-805,00 €</td>
+                                        <td class="text-emerald" id="fg-b-combined-retention">—</td>
                                     </tr>
                                     <tr>
                                         <td>Saldo Efetivo Restante a Liquidar:</td>
-                                        <td class="text-amber font-bold">402,80 €</td>
+                                        <td class="text-amber font-bold" id="fg-b-increment-balance">—</td>
                                     </tr>
                                     <tr>
-                                        <td>Reserva Mensal Recomendada (10 meses):</td>
-                                        <td class="text-blue">~40,00 €/mês</td>
+                                        <td>Reserva Mensal Recomendada:</td>
+                                        <td class="text-blue" id="fg-b-reserve">—</td>
                                     </tr>
                                 </table>
                             </div>
