@@ -119,3 +119,14 @@ A aplicação abre automaticamente no navegador em:
 
 ## 📄 Licença
 Distribuído sob a licença MIT. Desenvolvido por **ApexScorpio**.
+
+
+## Histórico de alterações — 26/11/2026
+- Inspeção da branch main, da estrutura do simulador e das referências estáticas de IRS; preservados o servidor, sessões, sincronização e base de dados existente.
+- Conferência dos dez recibos de janeiro a outubro (incluindo fevereiro cujo nome de ficheiro dizia 2025, mas documento de 2026); reconciliação de abonos e retenções com o acumulado impresso em outubro.
+- 2acb7e7: formulário mensal Cat. A, edição/remoção, preenchimento inicial, armazenamento local no navegador, previsão opcional e cálculo IRS Cat. A+B.
+- 6b55241: ligação do painel principal e da aba IRS à previsão dinâmica.
+- 30698e1 e 98d8e5d: comparação da atividade isolada/englobada passa a usar os mesmos dados dinâmicos.
+- Fontes fiscais: Decreto-Lei n.º 212/2026 de 04/11 (https://diariodarepublica.pt/dr/detalhe/decreto-lei/212-2026-1190825214), CIRS art. 25.º (https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs25.aspx).
+- Testes executados a partir do JavaScript obtido do GitHub e da base de dados existente: sintaxe, soma dos recibos, taxa do primeiro escalão, renderização com DOM simulado, introdução de um 11.º recibo fictício em memória e verificação de 22 ligações HTML. Teste fictício não persistido. PASS.
+- Limitações: armazenamento de alterações neste navegador, sem sincronização entre dispositivos; projeção adicional começa a zero e deve ser atualizada manualmente. Estimativa não contempla mínimo de existência, deduções específicas adicionais, dependentes, benefícios, tributação conjunta ou validação de despesas da atividade. Não foi executada a interface num navegador real nem efetuado deploy/restart no PC.
