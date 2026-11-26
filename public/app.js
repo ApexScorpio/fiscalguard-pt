@@ -245,6 +245,18 @@ function renderIrsForecast(statusData) {
     fgSet('forecast-irs-potential','Não estimado');fgSet('sheet-irs-potential','Não estimado');
     fgSet('fg-mini-bracket',base===null?'—':String(FG_BRACKETS.findIndex(r=>base<=r[0])+1)+'.º escalão');
     fgSet('fg-mini-plan',savings);fgSet('fg-mini-advice','Estimativa baseada nos recibos registados e nos dados disponíveis da AT.');
+    const bBase=valid?fgRound(b*coefficient):null;
+    const bTax=valid?fgTax2026(bBase):null;
+    const incremental=valid?fgRound(gross-fgTax2026(Math.max(0,a-spec))):null;
+    const bBalance=valid?fgRound(incremental-retentionB):null;
+    for(const [id,value] of [
+        ['fg-b-gross',b],['fg-b-nontaxable',valid?fgRound(b-bBase):null],['fg-b-base',bBase],
+        ['fg-b-tax',bTax],['fg-b-retention',retentionB],['fg-b-isolated',valid?fgRound(bTax-retentionB):null],
+        ['fg-b-combined-base',bBase],['fg-b-increment',incremental],['fg-b-combined-retention',retentionB],
+        ['fg-b-increment-balance',bBalance],['fg-b-combined',bBalance]
+    ]) fgSet(id,fmt(value));
+    fgSet('fg-b-rate',valid?(FG_BRACKETS.find(r=>base<=r[0])[1]*100).toLocaleString('pt-PT')+'%':'—');
+    fgSet('fg-b-reserve',valid?fmt(Math.max(0,bBalance)/months)+'/mês':'—');
     fgSet('ref-irs-2025',irs.declaracao_recente?.montante_liquidado||'—');
 }
 
