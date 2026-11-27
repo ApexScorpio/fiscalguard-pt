@@ -54,7 +54,8 @@ app.get('/api/status', (req, res) => {
 
     const profitEstimates = calculateNetIncome(totalIssued, {
         vatExempt: profile.vatRegime === 'exempt_53',
-        activityType: 'services'
+        activityType: 'services',
+        activity: atData.atividade
     });
 
     res.json({
@@ -214,14 +215,17 @@ app.post('/api/ss/simulate', (req, res) => {
 });
 
 app.post('/api/simulator/profit', (req, res) => {
-    const { amount, vatRate, vatExemptReason, ssMode, customSSRate, irsRetentionRate, estimatedIRSFinalRate } = req.body;
+    const { amount, vatRate, vatExemptReason, ssMode, customSSRate, irsRetentionRate, estimatedIRSFinalRate, incomeKind, impicConfirmed } = req.body;
     const result = calculateNetIncome(Number(amount) || 0, {
         vatRate: vatRate !== undefined ? Number(vatRate) : 0.23,
         vatExemptReason: vatExemptReason || "none",
         ssMode: ssMode || "services",
         customSSRate: Number(customSSRate) || 0,
         irsRetentionRate: irsRetentionRate !== undefined ? Number(irsRetentionRate) : 0.25,
-        estimatedIRSFinalRate: Number(estimatedIRSFinalRate) || 0.20
+        estimatedIRSFinalRate: Number(estimatedIRSFinalRate) || 0.20,
+        activity: db.getAtData().atividade,
+        incomeKind,
+        impicConfirmed
     });
     res.json(result);
 });

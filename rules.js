@@ -247,6 +247,8 @@ function getIucDeadline() {
     return lastDayOfMonth.toISOString().split('T')[0];
 }
 
+const FGCategoryB = require('./public/irs-category-b');
+
 function calculateNetIncome(grossAmount, options = {}) {
     const {
         vatRate = 0.23,
@@ -286,16 +288,17 @@ function calculateNetIncome(grossAmount, options = {}) {
         ssEffectivePercent = Math.round((Number(customSSRate) || 0) * 10000) / 100;
     }
 
-    // Provisão de IRS (Regime Simplificado: 75% coef. serviços ou 15% mercadorias)
-    const coefficient = (ssMode === "sales") ? 0.15 : 0.75;
-    const taxableIRSIngress = baseAmount * coefficient;
-    const estimatedTotalIRSLiability = Math.round(taxableIRSIngress * estimatedIRSFinalRate * 100) / 100;
-    const irsReserve = Math.max(irsWithheld, estimatedTotalIRSLiability);
+    // A incidência de IRS é independente do modo de Segurança Social.
+    const classification=FGCategoryB.resolve(options.activity,{kind:options.incomeKind,impicConfirmed:options.impicConfirmed});
+    const coefficient=classification.coefficient;
+    const taxableIRSIngress=coefficient===null?null:baseAmount*coefficient;
+    const estimatedTotalIRSLiability=taxableIRSIngress===null?null:Math.round(taxableIRSIngress*estimatedIRSFinalRate*100)/100;
+    const irsReserve=estimatedTotalIRSLiability===null?null:Math.max(irsWithheld,estimatedTotalIRSLiability);
 
     // Dinheiro líquido real disponível no bolso:
     // Dinheiro em mão imediato = baseAmount - retenção (se retido na fonte)
     // Líquido livre de todas as obrigações:
-    const netTakeHome = Math.max(0, Math.round((baseAmount - ssReserve - (irsReserve - irsWithheld)) * 100) / 100);
+    const netTakeHome = irsReserve===null?null:Math.max(0, Math.round((baseAmount - ssReserve - (irsReserve - irsWithheld)) * 100) / 100);
 
     return {
         grossAmount: baseAmount,
@@ -310,12 +313,14 @@ function calculateNetIncome(grossAmount, options = {}) {
         irsRetentionRate,
         irsWithheld,
         irsReserve,
+        irsCoefficient: coefficient,
+        irsClassification: classification,
         netTakeHome,
         breakdownPercentages: {
             vat: Math.round((vatAmount / (totalWithVat || 1)) * 100),
             ss: Math.round((ssReserve / (baseAmount || 1)) * 100),
-            irs: Math.round((irsReserve / (baseAmount || 1)) * 100),
-            net: Math.round((netTakeHome / (baseAmount || 1)) * 100)
+            irs: irsReserve===null?null:Math.round((irsReserve / (baseAmount || 1)) * 100),
+            net: netTakeHome===null?null:Math.round((netTakeHome / (baseAmount || 1)) * 100)
         }
     };
 }

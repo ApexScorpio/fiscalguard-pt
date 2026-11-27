@@ -760,9 +760,15 @@
                             <div class="sim-title">
                                 <span>🎯 Simulação de IRS — Rendimentos Exclusivos da Atividade (Cat. B)</span>
                             </div>
-                            <span class="badge-status badge-info">Regime Simplificado (coeficiente em AT)</span>
+                            <span class="badge-status badge-info">Regime simplificado · <span id="fg-b-coefficient">—</span></span>
                         </div>
 
+                        <p id="fg-b-classification" style="color:var(--text-muted)">A confirmar enquadramento.</p>
+                        <details style="margin:10px 0"><summary>Coeficientes legais de IRS — artigo 31.º</summary>
+                          <table class="sim-breakdown-table"><tbody><tr><td>Vendas de mercadorias/produtos (al. a)</td><td>15%</td></tr><tr><td>Restauração, bebidas e hotelaria elegível (exclui AL moradia/apartamento) (al. a)</td><td>15%</td></tr><tr><td>Operações com criptoativos abrangidas pela alínea a) (al. a)</td><td>15%</td></tr><tr><td>Profissão especificamente prevista no art. 151.º (al. b)</td><td>75%</td></tr><tr><td>Outras prestações de serviços (al. c)</td><td>35%</td></tr><tr><td>Mineração, propriedade intelectual, capitais e outros rendimentos da alínea d) (al. d)</td><td>95%</td></tr><tr><td>Subsídios não destinados à exploração (imputação em cinco exercícios) (al. e)</td><td>30%</td></tr><tr><td>Subsídios à exploração / restantes rendimentos da alínea f) (al. f)</td><td>10%</td></tr><tr><td>Empreitada elegível: condições e título IMPIC confirmados (al. f)</td><td>10%</td></tr><tr><td>Serviços a sociedades nas condições da alínea g) (al. g)</td><td>100%</td></tr><tr><td>AL moradia/apartamento em área de contenção (al. h)</td><td>50%</td></tr></tbody></table>
+                          <p>Mapeamento automático parcial: CAE 43210 e códigos CIRS do artigo 151.º. Atividades mistas, CAE não mapeados ou regimes especiais exigem confirmação. Os coeficientes não são taxas de IRS.</p>
+                          <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/codigos_tributarios/cirs_rep/Pages/irs31.aspx" target="_blank" rel="noopener">CIRS artigo 31.º</a> · <a href="https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/legislacao/instrucoes_administrativas/Documents/Circular_2_2016.pdf" target="_blank" rel="noopener">Circular AT 2/2016</a>
+                        </details>
                         <!-- 2 CENÁRIOS: ATIVIDADE ISOLADA vs ENGLOBADA -->
                         <div class="sim-scenarios-grid">
                             <!-- CENÁRIO 1: ATIVIDADE ISOLADA -->
@@ -897,7 +903,7 @@
                             <div class="budget-results-col">
                                 <div class="budget-final-hero">
                                     <div class="hero-lbl">Margem Limpa Livre no Bolso:</div>
-                                    <div class="hero-num" id="calc-result-net">1.687,50 €</div>
+                                    <div class="hero-num" id="calc-result-net">—</div><p id="calc-irs-assumption" style="font-size:11px;color:var(--text-muted)">A carregar enquadramento.</p>
                                     <div style="font-size: 11px; color: var(--accent-emerald);">Livre de IVA, retenções e materiais</div>
                                 </div>
 
@@ -1151,6 +1157,7 @@
         </main>
     </div>
 
+    <script src="irs-category-b.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

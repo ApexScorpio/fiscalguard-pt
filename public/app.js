@@ -167,6 +167,7 @@ function fgLoadPayroll() {
 }
 let fgPayroll = fgLoadPayroll();
 let fgLastStatus = null;
+let fgRecalculateBudget = null;
 const FG_BRACKETS = [[8342,.122, .122],[12587,.152,.13212],[17838,.207,.15416],[23089,.236,.17277],[29397,.306,.20136],[43090,.346,.24732],[46566,.431,.26103],[86634,.446,.34658],[Infinity,.48,0]];
 function fgTax2026(base) {
     base = Math.max(0,base);
@@ -220,7 +221,12 @@ function renderIrsForecast(statusData) {
     const future=['taxable','irs','ss'].map(k=>Math.max(0,document.getElementById('fg-future-'+k)?.valueAsNumber||0));
     const a=fgRound(actual[0]+future[0]), retentionA=fgRound(actual[1]+future[1]), ss=fgRound(actual[2]+future[2]);
     const b=fgMoney(fat.total_rendimentos), retentionB=fgMoney(fat.total_irs_retido), deductions=fgMoney(at.efatura_2026?.total_deducoes_provisorias);
-    const coefficient=Number(at.atividade?.enquadramento_irs?.coeficiente_servicos);
+    const classification=FGCategoryB.resolve(at.atividade);
+    const coefficient=classification.coefficient;
+    const coefficientLabel=coefficient===null?'A confirmar':(coefficient*100).toLocaleString('pt-PT')+'%';
+    fgSet('fg-b-coefficient',coefficientLabel);
+    fgSet('fg-b-classification',classification.reason||classification.label);
+    if(fgRecalculateBudget) fgRecalculateBudget();
     const spec=Math.min(a,Math.max(4587.09,ss));
     const valid=b!==null && retentionB!==null && deductions!==null && Number.isFinite(coefficient) && coefficient>=0 && coefficient<=1;
     const base=valid?fgRound(Math.max(0,a-spec)+b*coefficient):null;
@@ -234,7 +240,7 @@ function renderIrsForecast(statusData) {
     fgSet('fg-payroll-summary',fgPayroll.length+'/12 recibos | Cat. A sujeita a IRS: '+fmt(actual[0])+' | IRS retido: '+fmt(actual[1])+' | SS: '+fmt(actual[2])+' | Alimentação: '+fmt(actual[3])+' | Líquido: '+fmt(actual[4]));
     const tbody=document.getElementById('fg-payroll-rows');
     if(tbody) tbody.innerHTML=fgPayroll.map(r=>'<tr><td>'+String(r[0]).padStart(2,'0')+'/2026</td>'+r.slice(1).map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
-    fgSet('fg-tax-assumptions','Estimativa individual (Continente), Cat. A + B, coeficiente B '+(valid?coefficient:'não disponível')+'. Não inclui mínimo de existência, validação de despesas da atividade, dependentes, benefícios, tributação conjunta ou taxas adicionais de solidariedade. Não é uma liquidação oficial. Projeção adicional: '+fmt(future[0])+'.');
+    fgSet('fg-tax-assumptions','Estimativa individual (Continente), Cat. A + B, coeficiente B '+(valid?coefficientLabel:'não disponível')+' — '+(classification.reason||classification.label)+'. Não inclui mínimo de existência, validação de despesas da atividade, dependentes, benefícios, tributação conjunta ou taxas adicionais de solidariedade. Não é uma liquidação oficial. Projeção adicional: '+fmt(future[0])+'.');
     for(const id of ['forecast-irs-balance','irs-tab-balance','irs-tab-total','fg-mini-balance'])fgSet(id,balanceLabel);
     for(const id of ['forecast-irs-savings','overview-irs-reserve'])fgSet(id,savings);
     for(const id of ['forecast-irs-deductions','sheet-irs-deductions','fg-mini-deductions'])fgSet(id,fmt(deductions));
@@ -642,16 +648,18 @@ function initBudgetSimulator() {
         // Provisão de IVA a entregar à AT
         const netVatToPay = Math.max(0, vatCharged - materialsVatDeductible);
 
-        // Previsão de IRS adicional (75% coef simplificado * 22% taxa marginal - retenção)
-        const taxableIncome = base * 0.75;
-        const totalIrsLiability = Math.round(taxableIncome * 0.22 * 100) / 100;
-        const extraIrsToSave = Math.max(0, totalIrsLiability - withheld);
+        // Provisão indicativa: coeficiente da atividade; taxa marginal de 22% permanece hipótese do orçamento.
+        const classification=FGCategoryB.resolve(fgLastStatus?.atData?.atividade);
+        const coefficient=classification.coefficient;
+        const totalIrsLiability=coefficient===null?null:Math.round(base*coefficient*0.22*100)/100;
+        const extraIrsToSave=totalIrsLiability===null?null:Math.max(0,totalIrsLiability-withheld);
+        fgSet('calc-irs-assumption',coefficient===null?'Coeficiente por confirmar; líquido final indisponível.':'Coeficiente '+(coefficient*100).toLocaleString('pt-PT')+'% · taxa marginal indicativa 22% · '+(classification.reason||classification.label));
 
         // Líquido final livre no bolso
-        const finalNet = Math.max(0, Math.round((immediateCash - netVatToPay - materials - extraIrsToSave) * 100) / 100);
+        const finalNet = extraIrsToSave===null?null:Math.max(0, Math.round((immediateCash - netVatToPay - materials - extraIrsToSave) * 100) / 100);
 
         // Atualizar interface
-        document.getElementById('calc-result-net').textContent = `${formatMoney(finalNet)} €`;
+        document.getElementById('calc-result-net').textContent = finalNet===null?'Por confirmar':`${formatMoney(finalNet)} €`;
         document.getElementById('calc-result-billed').textContent = `${formatMoney(billedTotal)} €`;
         document.getElementById('calc-result-vat').textContent = `${formatMoney(netVatToPay)} €`;
         document.getElementById('calc-result-withheld').textContent = `${formatMoney(withheld)} €`;
@@ -664,6 +672,7 @@ function initBudgetSimulator() {
     elVat.addEventListener('change', recalculate);
     elMat.addEventListener('input', recalculate);
 
+    fgRecalculateBudget=recalculate;
     recalculate();
 }
 
