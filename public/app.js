@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initBudgetSimulator();
     loadDashboardData();
     initActionButtons();
+    initFiscalUpdate();
     initCronTimer();
     setInterval(loadDashboardData, 20000);
 });
@@ -701,4 +702,33 @@ function formatDatePt(dStr) {
 function formatMoney(num) {
     if (num === undefined || num === null) return '0,00';
     return Number(num).toFixed(2).replace('.', ',');
+}
+
+ 
+function initFiscalUpdate(){
+    const button=document.getElementById('fg-update-button'),status=document.getElementById('fg-update-status'),version=document.getElementById('fg-update-version');
+    if(!button||!status||!version)return;
+    const headers={'X-FiscalGuard-Update':'1'};
+    async function readVersion(){
+        const r=await fetch('/api/update/version',{headers,cache:'no-store',signal:AbortSignal.timeout(5000)});
+        if(!r.ok)throw Error('API de atualização indisponível.');const data=await r.json();version.textContent=data.commit?data.commit.slice(0,8):'Desconhecida';return data;
+    }
+    readVersion().catch(()=>{status.textContent='É necessário iniciar a versão atualizada do servidor.';});
+    button.addEventListener('click',async()=>{
+        button.disabled=true;status.textContent='A procurar e validar atualizações no GitHub…';
+        try{
+            const r=await fetch('/api/update/run',{method:'POST',headers,cache:'no-store'});
+            const data=await r.json();if(!r.ok)throw Error(data.error||'Atualização recusada.');
+            if(data.status==='current'){version.textContent=data.commit.slice(0,8);status.textContent='Já tens a versão mais recente.';return;}
+            if(data.status!=='restarting')throw Error('Resposta de atualização inesperada.');
+            status.textContent='Versão instalada. A aguardar o novo processo FiscalGuard…';
+            const deadline=Date.now()+90000;
+            while(Date.now()<deadline){
+                try{const running=await readVersion();if(running.commit===data.commit&&running.pid!==data.previousPid&&!running.busy){status.textContent='Nova versão confirmada. A recarregar…';location.reload();return;}}catch(e){}
+                await new Promise(resolve=>setTimeout(resolve,750));
+            }
+            status.textContent='Ficheiros instalados, mas o arranque ainda não foi confirmado. Consulta o log .git/fiscalguard-update.log.';
+        }catch(e){status.textContent=e.message||'Não foi possível verificar a atualização.';}
+        finally{button.disabled=false;}
+    });
 }

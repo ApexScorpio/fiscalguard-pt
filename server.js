@@ -9,11 +9,42 @@ const { syncPortalFinancas, syncSegurancaSocial, getCredentials, saveCredentials
 const multiSync = require('./sync-relay');
 const { answerQuestion } = require('./assistant');
 
+const updater = require('./updater');
+let updateBusy=false, activeFiscalTasks=0;
+let loadedCommit=null;
+try { loadedCommit=updater.head(); } catch(e) { console.warn('[FiscalGuard] Versão Git indisponível.'); }
+const fiscalTask=fn=>async(...args)=>{activeFiscalTasks++;try{return await fn(...args);}finally{activeFiscalTasks--;}};
 const app = express();
 const PORT = process.env.PORT || 4848;
 
 app.use(cors());
 app.use(express.json());
+app.use((req,res,next)=>{
+    if(updateBusy&&req.path!=='/api/update/version'&&req.path!=='/api/update/run')return res.status(503).json({error:'FiscalGuard em atualização'});
+    next();
+});
+app.get('/api/update/version',(req,res)=>{
+    if(!updater.localRequest(req))return res.status(403).json({error:'Pedido local obrigatório.'});
+    res.json({commit:loadedCommit,pid:process.pid,busy:updateBusy});
+});
+app.post('/api/update/run',async(req,res)=>{
+    if(!updater.localRequest(req))return res.status(403).json({error:'Pedido local obrigatório.'});
+    if(updateBusy||activeFiscalTasks)return res.status(409).json({error:'Existe uma operação fiscal em curso. Tenta novamente quando terminar.'});
+    updateBusy=true;
+    let restarting=false;
+    try{
+        const p=updater.plan();
+        const changed=updater.apply(p);
+        if(!changed&&loadedCommit===p.target){return res.json({status:'current',commit:p.target,pid:process.pid});}
+        await updater.prepareRestart();
+        restarting=true;
+        let closing=false;
+        const close=()=>{if(closing)return;closing=true;httpServer.close(()=>process.exit(0));httpServer.closeIdleConnections?.();};
+        res.once('finish',close);res.once('close',close);
+        res.json({status:'restarting',commit:p.target,previousPid:process.pid,files:p.files});
+    }catch(e){res.status(409).json({error:e.message});}
+    finally{if(!restarting)updateBusy=false;}
+});
 app.use(express.static(path.join(__dirname, 'public'), {
     etag: false,
     maxAge: 0,
@@ -106,7 +137,7 @@ app.post('/api/iuc/update', (req, res) => {
 });
 
 // Sincronização em tempo real (Disparada pelo utilizador ou cron)
-app.post('/api/sync/run', async (req, res) => {
+app.post('/api/sync/run', fiscalTask(async (req, res) => {
     try {
         console.log('[FiscalGuard] Início de ciclo de sincronização a pedido do utilizador...');
         const atResult = await syncPortalFinancas();
@@ -133,7 +164,7 @@ app.post('/api/sync/run', async (req, res) => {
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
-});
+}));
 
 // Classificação inteligente de faturas pendentes no e-Fatura
 app.post('/api/efatura/auto-classify', (req, res) => {
@@ -240,14 +271,14 @@ app.post('/api/auth/open-native-chrome', (req, res) => {
     }
 });
 
-app.post('/api/auth/confirm-login', async (req, res) => {
+app.post('/api/auth/confirm-login', fiscalTask(async (req, res) => {
     try {
         const result = await confirmActiveLogin();
         res.json(result);
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
-});
+}));
 
 app.get('/api/vault/credentials', (req, res) => {
     const creds = getCredentials();
@@ -286,7 +317,7 @@ app.post('/api/sync/pair', (req, res) => {
     }
 });
 
-app.post('/api/notify/test', async (req, res) => {
+app.post('/api/notify/test', fiscalTask(async (req, res) => {
     try {
         const { title, message } = req.body;
         const result = await sendNativeToast(
@@ -297,7 +328,7 @@ app.post('/api/notify/test', async (req, res) => {
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
-});
+}));
 
 app.post('/api/assistant/ask', (req, res) => {
     const { question } = req.body;
@@ -321,7 +352,8 @@ app.post('/api/settings', (req, res) => {
 });
 
 // AGENDADOR AUTOMÁTICO A CADA 5 HORAS (00:00, 05:00, 10:00, 15:00, 20:00)
-cron.schedule('0 */5 * * *', async () => {
+cron.schedule('0 */5 * * *', fiscalTask(async () => {
+    if(updateBusy)return;
     console.log(`[FiscalGuard Cron] ${new Date().toISOString()} - A executar auditoria fiscal programada (ciclo de 5 horas)...`);
     try {
         await syncPortalFinancas();
@@ -329,12 +361,13 @@ cron.schedule('0 */5 * * *', async () => {
     } catch (err) {
         console.error('[FiscalGuard Cron] Erro na execução programada:', err.message);
     }
-});
+}));
 
 // Verificação periódica de alertas de calendário a cada hora
-setInterval(() => {
-    checkAndTriggerAlerts().catch(err => console.error("Erro no agendador de alertas:", err.message));
-}, 1000 * 60 * 60);
+setInterval(fiscalTask(async () => {
+    if(updateBusy)return;
+    try { await checkAndTriggerAlerts(); } catch(err) { console.error("Erro no agendador de alertas:", err.message); }
+}), 1000 * 60 * 60);
 
 
 // ========================================================
@@ -351,7 +384,7 @@ app.post('/api/notifications/telegram-config', (req, res) => {
     }
 });
 
-app.post('/api/notifications/telegram-test', async (req, res) => {
+app.post('/api/notifications/telegram-test', fiscalTask(async (req, res) => {
     try {
         const { botToken, chatId } = req.body;
         const msg = `*🛡️ FiscalGuard PT — Teste de Notificação*
@@ -373,7 +406,7 @@ Receberás aqui alertas automáticos para:
     } catch (e) {
         res.status(500).json({ error: e.message });
     }
-});
+}));
 
 // 2. Afetar / Desafetar despesas à Atividade (CAE 43210)
 app.post('/api/activity/expenses/toggle', (req, res) => {
@@ -565,7 +598,7 @@ function generatePrintReportHtml(at, profile, iucStatus, invoices) {
 </html>`;
 }
 
-app.listen(PORT, () => {
+const httpServer = app.listen(PORT, () => {
     console.log(`=======================================================`);
     console.log(`🛡️ FiscalGuard PT — Contabilista & Sentinela Pessoal`);
     console.log(`🚀 Servidor ativo em: http://localhost:${PORT}`);
